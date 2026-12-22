@@ -39,10 +39,12 @@
     isDemo: Boolean(CFG.DEMO_PREVIEW_MODE),
     user: null, // { email, full_name, personnel_number, role }
     priorities: [...CFG.PRIORITIES],
+    warehouses: [...(CFG.WAREHOUSES || [{ code: "planta_a_tecoman", label: "CJ Planta A Tecomán", is_default: true }])],
     serviceAccounts: [...CFG.SERVICE_ACCOUNTS],
     activeView: "home",
     historyFilter: "all",
     selectedPriority: "MEDIA-CJT",
+    selectedWarehouse: "planta_a_tecoman",
     cart: [], // [{ uid, line_type, item_number, description, category_name, quantity, unit_symbol, ledger_account_code, notes }]
     clientRequestId: createUuid(),
     isSubmitting: false,
@@ -274,6 +276,7 @@
         title: $("req-title")?.value || "",
         requested_date: $("req-date")?.value || todayISO(),
         priority_code: state.selectedPriority,
+        warehouse_code: state.selectedWarehouse,
         justification_details: $("req-justification")?.value || "",
         cart: state.cart,
         client_request_id: state.clientRequestId,
@@ -305,6 +308,9 @@
       }
       if (typeof d.priority_code === "string" && state.priorities.some((p) => p.code === d.priority_code)) {
         state.selectedPriority = d.priority_code;
+      }
+      if (typeof d.warehouse_code === "string" && state.warehouses.some((w) => w.code === d.warehouse_code)) {
+        state.selectedWarehouse = d.warehouse_code;
       }
       if (typeof d.justification_details === "string") {
         $("req-justification").value = d.justification_details.slice(0, 1000);
@@ -348,10 +354,12 @@
   function updateFoldSummaries() {
     const pObj = state.priorities.find((p) => p.code === state.selectedPriority);
     const pLabel = pObj ? pObj.label.replace(/\s*\(CTJ\)/i, "") : state.selectedPriority;
+    const wObj = state.warehouses.find((w) => w.code === state.selectedWarehouse);
+    const wLabel = wObj ? wObj.label : "";
     const dateEl = $("req-date");
     const dateTxt = dateEl?.value ? formatDateShort(dateEl.value) : "Hoy";
     const hSum = $("header-fold-summary");
-    if (hSum) hSum.textContent = `${pLabel} · ${dateTxt}`;
+    if (hSum) hSum.textContent = [wLabel, pLabel, dateTxt].filter(Boolean).join(" · ");
 
     const iSum = $("items-fold-summary");
     if (iSum) {
@@ -420,6 +428,20 @@
     if (sel && sel.severity === "area") $("sec-more-priorities").open = true;
 
     updateFoldSummaries();
+  }
+
+  function renderWarehouses() {
+    const select = $("req-warehouse");
+    if (!select) return;
+    clearNode(select);
+    for (const w of state.warehouses) {
+      select.appendChild(el("option", { value: w.code, textContent: w.label }));
+    }
+    if (!state.warehouses.some((w) => w.code === state.selectedWarehouse)) {
+      const def = state.warehouses.find((w) => w.is_default) || state.warehouses[0];
+      state.selectedWarehouse = def ? def.code : "planta_a_tecoman";
+    }
+    select.value = state.selectedWarehouse;
   }
 
   function renderServiceAccounts() {
@@ -953,6 +975,9 @@
     if (!state.selectedPriority || !state.priorities.some((p) => p.code === state.selectedPriority)) {
       return fail("Selecciona una prioridad o justificación.", null, "sec-header");
     }
+    if (!state.selectedWarehouse || !state.warehouses.some((w) => w.code === state.selectedWarehouse)) {
+      return fail("Selecciona el almacén destino.", "req-warehouse", "sec-header");
+    }
     if (justificationRaw.length < 5) return fail("Explica brevemente para qué se necesita (mínimo 5 caracteres).", "req-justification", "sec-header");
     if (state.cart.length === 0) return fail("Agrega al menos un artículo o servicio antes de enviar.", "item-search-input", "sec-items");
 
@@ -965,6 +990,7 @@
         title,
         requested_date: reqDate,
         priority_code: state.selectedPriority,
+        warehouse_code: state.selectedWarehouse,
         justification_details: justification,
         lines: lines.map((l) => ({
           line_type: l.line_type,
@@ -987,9 +1013,12 @@
     $("req-justification").value = "";
     $("req-date").value = todayISO();
     state.selectedPriority = "MEDIA-CJT";
+    const defW = state.warehouses.find((w) => w.is_default) || state.warehouses[0];
+    state.selectedWarehouse = defW ? defW.code : "planta_a_tecoman";
     clearDraftStorage();
     updateTitlePreview();
     updateCharCount();
+    renderWarehouses();
     renderPriorities();
     renderCart();
   }
@@ -1043,6 +1072,7 @@
           p_header: {
             title: payload.title,
             priority_code: payload.priority_code,
+            warehouse_code: payload.warehouse_code,
             justification_details: payload.justification_details,
             requested_date: payload.requested_date
           },
@@ -1148,9 +1178,10 @@
   async function loadCatalogMetadata() {
     if (state.isDemo) return;
     try {
-      const [pRes, aRes] = await Promise.all([
+      const [pRes, aRes, wRes] = await Promise.all([
         state.supabase.from("sc_priorities").select("code, label, description, severity").eq("is_selectable", true).order("sort_order"),
-        state.supabase.from("sc_service_accounts").select("account_code, friendly_name, is_confirmed").order("sort_order")
+        state.supabase.from("sc_service_accounts").select("account_code, friendly_name, is_confirmed").order("sort_order"),
+        state.supabase.from("sc_warehouses").select("code, label, is_default").eq("is_active", true).order("sort_order")
       ]);
       if (Array.isArray(pRes.data) && pRes.data.length > 0) {
         state.priorities = pRes.data;
@@ -1162,11 +1193,18 @@
           is_confirmed: a.is_confirmed
         }));
       }
+      if (Array.isArray(wRes.data) && wRes.data.length > 0) {
+        state.warehouses = wRes.data;
+      }
     } catch {
       // Se usan los respaldos de config.js
     }
     if (!state.priorities.some((p) => p.code === state.selectedPriority) && state.priorities[0]) {
       state.selectedPriority = state.priorities[0].code;
+    }
+    if (!state.warehouses.some((w) => w.code === state.selectedWarehouse)) {
+      const defW = state.warehouses.find((w) => w.is_default) || state.warehouses[0];
+      if (defW) state.selectedWarehouse = defW.code;
     }
   }
 
@@ -1331,6 +1369,7 @@
     $("req-date").min = todayISO();
     renderServiceAccounts();
     loadDraft();
+    renderWarehouses();
     renderPriorities();
     updateTitlePreview();
     updateCharCount();
@@ -1611,6 +1650,11 @@
       updateTitlePreview();
       saveDraft();
     });
+    $("req-warehouse").addEventListener("change", (e) => {
+      state.selectedWarehouse = e.target.value;
+      updateFoldSummaries();
+      saveDraft();
+    });
     $("req-date").addEventListener("change", () => {
       updateFoldSummaries();
       saveDraft();
@@ -1686,18 +1730,6 @@
     } catch {}
     if (skip) return;
 
-    const svgNS = "http://www.w3.org/2000/svg";
-    const iconSvg = document.createElementNS(svgNS, "svg");
-    for (const [k, v] of Object.entries({ viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": "2.2", "stroke-linecap": "round", "stroke-linejoin": "round" })) {
-      iconSvg.setAttribute(k, v);
-    }
-    const rect = document.createElementNS(svgNS, "rect");
-    for (const [k, v] of Object.entries({ x: "5", y: "4", width: "14", height: "17", rx: "2" })) rect.setAttribute(k, v);
-    const p1 = document.createElementNS(svgNS, "path");
-    p1.setAttribute("d", "M9 4V3a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v1M9 11h6M9 15h4");
-    iconSvg.appendChild(rect);
-    iconSvg.appendChild(p1);
-
     const dropsWrap = el("div", { className: "splashDrops" });
     for (let i = 0; i < 16; i++) dropsWrap.appendChild(document.createElement("i"));
 
@@ -1710,7 +1742,7 @@
       el("div", { className: "splashGlow" }),
       el("div", { className: "splashRings" }, [el("span"), el("span"), el("span")]),
       dropsWrap,
-      el("div", { className: "splashCore" }, [logoImg, el("div", { className: "splashBadge" }, [iconSvg])]),
+      el("div", { className: "splashCore" }, [logoImg]),
       wordWrap,
       el("div", { className: "splashSub", textContent: "Solicitudes de compra" }),
       el("div", { className: "splashBar", "aria-hidden": "true" }, [el("i")]),
@@ -1732,29 +1764,14 @@
       clearTimeout(timer);
       document.removeEventListener("keydown", finish, true);
 
-      const target = document.querySelector(".loginBrand img");
       document.body.classList.remove("splashing");
-      document.body.classList.add("afterSplash", "flying");
-
-      if (target && logoImg.animate && !$("auth-screen").hidden) {
-        const a = logoImg.getBoundingClientRect();
-        const b = target.getBoundingClientRect();
-        if (a.width > 0 && b.width > 0) {
-          const dx = (b.left + b.width / 2) - (a.left + a.width / 2);
-          const dy = (b.top + b.height / 2) - (a.top + a.height / 2);
-          logoImg.animate([
-            { transform: "translate(0,0) scale(1)", opacity: 1 },
-            { transform: `translate(${dx}px,${dy}px) scale(${b.width / a.width})`, opacity: 1 }
-          ], { duration: 540, easing: "cubic-bezier(0.16, 1, 0.3, 1)", fill: "forwards" });
-        }
-      }
-
+      document.body.classList.add("afterSplash");
       splash.classList.add("out");
-      setTimeout(() => document.body.classList.remove("flying"), 520);
+
       setTimeout(() => {
         if (splash.parentNode) splash.parentNode.removeChild(splash);
-        setTimeout(() => document.body.classList.remove("afterSplash"), 700);
-      }, 620);
+        setTimeout(() => document.body.classList.remove("afterSplash"), 850);
+      }, 980);
     }
 
     // Antes eran 7 s obligatorios; ahora 2.8 s (se puede saltar con clic o tecla)

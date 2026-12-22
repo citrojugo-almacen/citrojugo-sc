@@ -219,14 +219,21 @@
               </summary>
 
               <div class="fold-body">
+                <div class="field">
+                  <label for="req-title">Nombre de la SC <span class="req-mark" aria-hidden="true">*</span></label>
+                  <div class="prefixed-input">
+                    <span id="req-title-prefix" class="input-prefix" aria-hidden="true">Usuario CTJ -</span>
+                    <input id="req-title" type="text" maxlength="60" placeholder="Ej. Refacciones bomba agua PT2" autocomplete="off" required>
+                  </div>
+                  <div id="req-title-preview" class="name-preview"><span>Aparecerá como: <strong id="req-title-preview-value">Usuario CTJ -</strong></span><span id="req-title-count" class="tabular">0 / 60</span></div>
+                </div>
+
                 <div class="field-grid">
                   <div class="field">
-                    <label for="req-title">Nombre de la SC <span class="req-mark" aria-hidden="true">*</span></label>
-                    <div class="prefixed-input">
-                      <span id="req-title-prefix" class="input-prefix" aria-hidden="true">Usuario CTJ -</span>
-                      <input id="req-title" type="text" maxlength="60" placeholder="Ej. Refacciones bomba agua PT2" autocomplete="off" required>
-                    </div>
-                    <div id="req-title-preview" class="name-preview"><span>Aparecerá como: <strong id="req-title-preview-value">Usuario CTJ -</strong></span><span id="req-title-count" class="tabular">0 / 60</span></div>
+                    <label for="req-warehouse">Almacén destino <span class="req-mark" aria-hidden="true">*</span></label>
+                    <select id="req-warehouse" required>
+                      <option value="planta_a_tecoman">CJ Planta A Tecomán</option>
+                    </select>
                   </div>
                   <div class="field">
                     <label for="req-date">Fecha requerida <span class="req-mark" aria-hidden="true">*</span></label>

@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#3D6B41">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://svfpdejuhruojytqriji.supabase.co wss://svfpdejuhruojytqriji.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self';">
+  <title>Citrojugo SC · Solicitudes de Compra</title>
+  <link rel="icon" type="image/png" href="assets/favicon-citrojugo-oficial.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- ======================== PANTALLA DE ACCESO ======================== -->
+  <section id="auth-screen" class="auth-screen" aria-label="Acceso a Citrojugo SC">
+    <aside class="auth-banner" aria-hidden="true">
+      <img class="auth-banner-img" src="assets/hero-citrojugo-sc.jpg" alt="">
+      <div class="auth-banner-bottom">
+        <span class="auth-banner-kicker">CITROJUGO</span>
+        <h2>Solicitudes de compra</h2>
+      </div>
+    </aside>
+
+    <div class="auth-main">
+      <div class="auth-card">
+        <div class="auth-brand-row loginBrand">
+          <img class="cj-wordmark-oficial" src="assets/logo-citrojugo-oficial.png" alt="Citrojugo">
+        </div>
+
+        <h1>Iniciar sesión</h1>
+        <p class="auth-lead">Ingresa con tu correo y contraseña asignados.</p>
+
+        <form id="auth-form" novalidate>
+          <div class="field">
+            <label for="auth-email">Correo autorizado</label>
+            <input id="auth-email" type="email" autocomplete="username" maxlength="160" placeholder="nombre@citrojugo.com.mx" required>
+          </div>
+          <div class="field">
+            <label for="auth-password">Contraseña</label>
+            <div class="password-wrap">
+              <input id="auth-password" type="password" autocomplete="current-password" maxlength="128" placeholder="••••••••" required>
+              <button id="btn-toggle-password" type="button" class="password-toggle" aria-label="Mostrar contraseña" aria-pressed="false">Mostrar</button>
+            </div>
+            <div id="auth-error" class="helper-error" role="alert" hidden></div>
+          </div>
+          <button id="auth-submit" type="submit" class="btn-primary">Iniciar sesión</button>
+        </form>
+
+        <div id="auth-demo-box" class="demo-callout" hidden>
+          <strong>Vista previa local</strong>
+          <div class="demo-callout-actions">
+            <button id="btn-enter-demo" type="button" class="btn-secondary btn-small">Entrar a la vista previa</button>
+          </div>
+        </div>
+
+        <p class="auth-security-note">
+          Acceso solo para personal autorizado.
+        </p>
+      </div>
+
+      <div class="auth-footer-sign">
+        <div class="sp-sign"><span>Arquitectura y desarrollo</span><b>Diego Uriel Vicencio Álvarez</b></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================== APLICACIÓN PRINCIPAL ======================== -->
+  <div id="app-shell" class="app-shell" hidden>
+    <aside id="app-sidebar" class="sidebar is-collapsed" aria-label="Menú principal">
+      <div class="sidebar-head">
+        <button id="btn-sidebar-toggle" type="button" class="sidebar-logo-toggle" title="Abrir menú" aria-label="Abrir o guardar menú lateral" aria-expanded="false">
+          <img class="cj-logo-img" src="assets/logo-cj-oficial.png" alt="Menú Citrojugo">
+        </button>
+        <div class="sidebar-brand-text">
+          <div class="sidebar-brand-name">Citrojugo</div>
+          <div class="sidebar-brand-sub">Solicitudes de Compra</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Navegación principal">
+        <button type="button" class="nav-item" data-view="new" title="Nueva solicitud">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+          <span class="nav-label">Nueva solicitud</span>
+          <span id="nav-cart-count" class="nav-badge tabular" hidden>0</span>
+        </button>
+        <button type="button" class="nav-item" data-view="history" title="Mis solicitudes">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg>
+          <span class="nav-label">Mis solicitudes</span>
+        </button>
+        <button type="button" class="nav-item" data-view="catalog" title="Catálogo">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <span class="nav-label">Catálogo</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button id="btn-theme-toggle" type="button" class="sidebar-action" title="Cambiar tema" aria-label="Cambiar tema claro u oscuro">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <span id="theme-label" class="nav-label">Tema oscuro</span>
+        </button>
+
+        <div class="sidebar-user">
+          <div id="user-avatar" class="user-avatar" aria-hidden="true">DV</div>
+          <div class="user-chip-meta">
+            <div id="user-display-name" class="user-name">Usuario</div>
+            <div id="user-display-email" class="user-email">correo@citrojugo.com.mx</div>
+          </div>
+        </div>
+
+        <button id="btn-logout" type="button" class="sidebar-action is-logout" title="Salir">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          <span class="nav-label">Salir</span>
+        </button>
+      </div>
+    </aside>
+
+    <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+
+    <div class="main-area">
+      <div class="mobile-bar">
+        <button id="btn-mobile-menu" type="button" class="mobile-menu-btn" aria-label="Abrir menú" aria-expanded="false" aria-controls="app-sidebar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <span class="mobile-bar-title">Citrojugo SC</span>
+      </div>
+
+      <div id="demo-banner" class="demo-banner" hidden>
+        <strong>Vista previa local</strong> — los datos mostrados son de ejemplo.
+      </div>
+      <main class="content">
+        <div id="view-head" class="view-head" hidden>
+          <h2 id="page-title">Nueva solicitud de compra</h2>
+          <p id="page-subtitle">Llena lo esencial, agrega tus partidas y obtén tu folio.</p>
+        </div>
+
+        <!-- ========== VISTA 0: INICIO ========== -->
+        <section id="view-home" class="home-view" aria-labelledby="welcome-title">
+          <div class="welcome-ambient" aria-hidden="true">
+            <span class="wa-blob wa-1"></span>
+            <span class="wa-blob wa-2"></span>
+            <span class="wa-blob wa-3"></span>
+          </div>
+
+          <header class="home-hero">
+            <div>
+              <p class="home-kicker">Citrojugo · Planta Tecomán</p>
+              <h1 id="welcome-title">Hola</h1>
+              <p class="home-lead">¿Qué necesitas solicitar hoy?</p>
+            </div>
+            <div class="bridge-pill" role="status" aria-live="polite">
+              <span class="bridge-dot" aria-hidden="true"></span>
+              <span class="bridge-status-text">Puente D365</span>
+            </div>
+          </header>
+
+          <div class="home-actions">
+            <button type="button" class="action-card is-primary" data-go="new">
+              <span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></span>
+              <span class="action-text">
+                <strong>Nueva solicitud</strong>
+                <span id="home-draft-hint">Artículos del catálogo o servicios</span>
+              </span>
+              <span class="action-arrow" aria-hidden="true">→</span>
+            </button>
+            <button type="button" class="action-card" data-go="history">
+              <span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg></span>
+              <span class="action-text">
+                <strong>Mis solicitudes</strong>
+                <span>Folio SC, estado y orden de compra</span>
+              </span>
+              <span class="action-arrow" aria-hidden="true">→</span>
+            </button>
+            <button type="button" class="action-card" data-go="catalog">
+              <span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span>
+              <span class="action-text">
+                <strong>Catálogo</strong>
+                <span>Busca por código o descripción</span>
+              </span>
+              <span class="action-arrow" aria-hidden="true">→</span>
+            </button>
+          </div>
+
+          <div class="home-stats" aria-label="Resumen de mis solicitudes">
+            <div class="stat"><span class="stat-value tabular" id="stat-proceso">0</span><span class="stat-label">En proceso</span></div>
+            <div class="stat"><span class="stat-value tabular" id="stat-aprobadas">0</span><span class="stat-label">Aprobadas</span></div>
+            <div class="stat"><span class="stat-value tabular" id="stat-oc">0</span><span class="stat-label">Con orden de compra</span></div>
+            <div class="stat is-alert"><span class="stat-value tabular" id="stat-atencion">0</span><span class="stat-label">Requieren atención</span></div>
+          </div>
+
+          <div class="home-recent">
+            <div class="home-recent-head">
+              <h3 class="panel-title">Recientes</h3>
+              <button type="button" class="link-btn" data-go="history">Ver todas</button>
+            </div>
+            <ul id="home-recent-list" class="recent-list"></ul>
+          </div>
+        </section>
+
+        <!-- ========== VISTA 1: NUEVA SOLICITUD ========== -->
+        <section id="view-new" class="workbench" hidden aria-label="Crear solicitud de compra">
+          <div>
+            <!-- Bloque 1 plegable: Datos de la solicitud -->
+            <details id="sec-header" class="panel fold-panel" open>
+              <summary class="fold-summary">
+                <div class="fold-title-group">
+                  <span class="step-dot">1</span>
+                  <h3 class="panel-title">Datos de la solicitud</h3>
+                </div>
+                <span id="header-fold-summary" class="fold-meta">Media · Hoy</span>
+                <svg class="fold-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+              </summary>
+
+              <div class="fold-body">
+                <div class="field-grid">
+                  <div class="field">
+                    <label for="req-title">Nombre de la SC <span class="req-mark" aria-hidden="true">*</span></label>
+                    <div class="prefixed-input">
+                      <span id="req-title-prefix" class="input-prefix" aria-hidden="true">Usuario CTJ -</span>
+                      <input id="req-title" type="text" maxlength="60" placeholder="Ej. Refacciones bomba agua PT2" autocomplete="off" required>
+                    </div>
+                    <div id="req-title-preview" class="name-preview"><span>Aparecerá como: <strong id="req-title-preview-value">Usuario CTJ -</strong></span><span id="req-title-count" class="tabular">0 / 60</span></div>
+                  </div>
+                  <div class="field">
+                    <label for="req-date">Fecha requerida <span class="req-mark" aria-hidden="true">*</span></label>
+                    <input id="req-date" type="date" required>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <span class="field-label" id="lbl-priority">Prioridad <span class="req-mark" aria-hidden="true">*</span></span>
+                  <div id="priority-primary-row" class="priority-chips" role="radiogroup" aria-label="Prioridad principal"></div>
+                  <details id="sec-more-priorities" class="sub-fold">
+                    <summary class="sub-fold-summary">
+                      <span id="more-priority-label">Ver más motivos (Mantenimiento, Proyecto, Producción…)</span>
+                      <svg class="fold-chevron is-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+                    </summary>
+                    <div id="priority-area-row" class="priority-grid sub-fold-body" role="radiogroup" aria-label="Otros motivos o áreas"></div>
+                  </details>
+                  <div id="priority-error" class="helper-error" hidden></div>
+                </div>
+
+                <div class="field">
+                  <label for="req-justification">¿Para qué se necesita? <span class="req-mark" aria-hidden="true">*</span></label>
+                  <textarea id="req-justification" class="textarea-compact" maxlength="1000" placeholder="Equipo, área o motivo breve para agilizar la cotización."></textarea>
+                  <div id="just-count" class="char-count tabular">0 / 1000</div>
+                </div>
+              </div>
+            </details>
+
+            <!-- Bloque 2 plegable: Agregar partidas -->
+            <details id="sec-items" class="panel fold-panel" open>
+              <summary class="fold-summary">
+                <div class="fold-title-group">
+                  <span class="step-dot">2</span>
+                  <h3 class="panel-title">Agregar partidas</h3>
+                </div>
+                <span id="items-fold-summary" class="fold-meta">Artículo o servicio</span>
+                <svg class="fold-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+              </summary>
+
+              <div class="fold-body">
+                <div class="segmented" role="tablist" aria-label="Tipo de partida">
+                  <button type="button" role="tab" id="tab-item" class="is-active" aria-selected="true" aria-controls="pane-item">Artículo</button>
+                  <button type="button" role="tab" id="tab-service" aria-selected="false" aria-controls="pane-service" tabindex="-1">Servicio</button>
+                </div>
+
+                <div id="pane-item" role="tabpanel" aria-labelledby="tab-item">
+                  <div class="search-bar">
+                    <input id="item-search-input" type="search" maxlength="80" placeholder="Buscar por ID (FER1354) o nombre (codo pvc)…" autocomplete="off">
+                    <button id="btn-item-search" type="button" class="btn-secondary">Buscar</button>
+                  </div>
+                  <div id="item-search-results" class="search-results" aria-live="polite">
+                    <div class="search-empty">Escribe 2 o más caracteres para buscar artículos.</div>
+                  </div>
+                </div>
+
+                <div id="pane-service" role="tabpanel" aria-labelledby="tab-service" hidden>
+                  <div class="service-quick-grid">
+                    <div class="field">
+                      <label for="svc-desc">Descripción del servicio</label>
+                      <input id="svc-desc" type="text" maxlength="250" placeholder="Ej. Calibración anual refractómetro Abbemat 550">
+                    </div>
+                    <div class="field">
+                      <label for="svc-qty">Cantidad</label>
+                      <input id="svc-qty" type="number" min="0.01" max="999999" step="any" value="1">
+                    </div>
+                  </div>
+
+                  <details class="sub-fold">
+                    <summary class="sub-fold-summary">
+                      <span>Opciones adicionales (cuenta contable y notas)</span>
+                      <svg class="fold-chevron is-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+                    </summary>
+                    <div class="sub-fold-body">
+                      <div class="field">
+                        <label for="svc-account">Cuenta contable <span class="label-note">(opcional por ahora)</span></label>
+                        <select id="svc-account"></select>
+                      </div>
+                      <div class="field">
+                        <label for="svc-notes">Notas para Compras <span class="label-note">(opcional)</span></label>
+                        <input id="svc-notes" type="text" maxlength="300" placeholder="Modelo, serie o alcance del servicio">
+                      </div>
+                      <div class="service-notice">
+                        Los servicios se registran con unidad <strong>SER</strong>.
+                      </div>
+                    </div>
+                  </details>
+
+                  <div class="service-actions">
+                    <button id="btn-add-service" type="button" class="btn-secondary">Agregar servicio</button>
+                  </div>
+                </div>
+              </div>
+            </details>
+          </div>
+
+          <aside id="cart-panel" class="panel cart-panel" aria-label="Resumen de la solicitud">
+            <div class="panel-head">
+              <h3 class="panel-title">Resumen de la solicitud</h3>
+              <button id="btn-clear-cart" type="button" class="btn-remove" hidden>Vaciar</button>
+            </div>
+
+            <div id="cart-empty" class="cart-empty">
+              <img src="assets/empty-cart.jpg" alt="" width="144" height="108">
+              <strong>Aún no agregas partidas</strong>
+              <p>Busca un artículo del catálogo o captura un servicio para comenzar.</p>
+            </div>
+
+            <div id="cart-list" class="cart-list" hidden></div>
+
+            <div class="cart-summary tabular">
+              <span id="cart-lines-summary">0 partidas</span>
+              <span id="cart-breakdown">0 artículos · 0 servicios</span>
+            </div>
+
+            <div id="form-error" class="helper-error form-error-spaced" role="alert" hidden></div>
+            <button id="btn-submit-sc" type="button" class="btn-primary">Enviar solicitud</button>
+            <p class="footer-note">Recibirás tu folio de seguimiento al enviar.</p>
+          </aside>
+          <div id="mobile-submit-bar" class="mobile-submit-bar" hidden>
+            <span id="mobile-submit-count" class="tabular">0 partidas</span>
+            <button id="btn-mobile-review" type="button" class="btn-primary">Revisar y enviar</button>
+          </div>
+        </section>
+
+        <!-- ========== VISTA 2: MIS SOLICITUDES ========== -->
+        <section id="view-history" hidden aria-label="Mis solicitudes">
+          <div class="toolbar">
+            <div class="filter-pills" role="group" aria-label="Filtrar por estado">
+              <button type="button" class="filter-pill is-active" data-filter="all" aria-pressed="true">Todas</button>
+              <button type="button" class="filter-pill" data-filter="pendiente" aria-pressed="false">En proceso</button>
+              <button type="button" class="filter-pill" data-filter="aprobada" aria-pressed="false">Aprobadas</button>
+              <button type="button" class="filter-pill" data-filter="en_oc" aria-pressed="false">Con OC</button>
+              <button type="button" class="filter-pill" data-filter="atencion" aria-pressed="false">Requieren atención</button>
+            </div>
+            <div class="toolbar-right">
+              <div class="bridge-pill" role="status">
+                <span class="bridge-dot" aria-hidden="true"></span>
+                <span class="bridge-status-text">Puente D365</span>
+              </div>
+              <button id="btn-refresh-history" type="button" class="btn-secondary">Actualizar estatus</button>
+            </div>
+          </div>
+
+          <p id="history-updated" class="history-updated" aria-live="polite"></p>
+          <div class="table-wrap">
+            <table class="history-table">
+              <thead>
+                <tr>
+                  <th>Folio web</th>
+                  <th>Folio SC</th>
+                  <th>Nombre de la SC</th>
+                  <th>Prioridad</th>
+                  <th>Estado</th>
+                  <th>Orden de compra</th>
+                  <th>Requerida</th>
+                  <th><span class="visually-hidden">Acciones</span></th>
+                </tr>
+              </thead>
+              <tbody id="history-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ========== VISTA 3: CATÁLOGO ========== -->
+        <section id="view-catalog" hidden aria-label="Catálogo de artículos">
+          <div class="panel">
+            <div class="panel-head">
+              <h3 class="panel-title">Buscar artículos</h3>
+            </div>
+            <div class="search-bar">
+              <input id="catalog-search-input" type="search" maxlength="80" placeholder="Escribe ID o palabra clave (ej. VAL0170, brida, bolsa)…" autocomplete="off">
+              <button id="btn-catalog-search" type="button" class="btn-secondary">Buscar</button>
+            </div>
+            <div id="catalog-search-results" class="search-results">
+              <div class="search-empty">Ingresa al menos 2 caracteres para buscar y agregar directo a tu solicitud.</div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="app-footer">
+        <div class="app-footer-left">
+          <img class="cj-footer-logo" src="assets/logo-cj-oficial.png" alt="Citrojugo">
+          <span><strong>Citrojugo SC</strong></span>
+        </div>
+        <div class="sp-sign"><span>Arquitectura y desarrollo</span><b>Diego Uriel Vicencio Álvarez</b></div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- ======================== MODAL DE CONFIRMACIÓN ======================== -->
+  <div id="confirm-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card" tabindex="-1">
+      <h2 id="modal-title">Solicitud registrada</h2>
+      <p id="modal-text" class="modal-lead"></p>
+      <div class="modal-folio">
+        <span id="modal-folio-label">Folio de seguimiento</span>
+        <strong id="modal-folio-value">SC-WEB-0001</strong>
+      </div>
+      <p class="modal-note">
+        Podrás consultar tu folio oficial de SC y el número de orden de compra en <strong>Mis solicitudes</strong>.
+      </p>
+      <div class="modal-actions">
+        <button id="btn-modal-history" type="button" class="btn-secondary">Ver mis solicitudes</button>
+        <button id="btn-modal-close" type="button" class="btn-primary btn-modal-primary">Listo</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="vendor/supabase-js-2.120.1.min.js" defer></script>
+  <script src="config.js" defer></script>
+  <script src="app.js" defer></script>
+</body>
+</html>

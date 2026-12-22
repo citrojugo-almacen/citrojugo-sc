@@ -1648,7 +1648,7 @@
     const wordWrap = el("div", { className: "splashWord" });
     for (const ch of "Citrojugo") wordWrap.appendChild(el("span", { textContent: ch }));
 
-    const logoImg = el("img", { className: "splashLogo", src: "assets/logo-cj-oficial.png", alt: "" });
+    const logoImg = el("img", { className: "splashLogo", src: "logo-cj-oficial.png", alt: "" });
 
     const splash = el("div", { className: "splash", "aria-hidden": "true" }, [
       el("div", { className: "splashGlow" }),

@@ -434,9 +434,50 @@
     }
   }
 
+  const D365_JUST_MAX = 1000;
+
+  function getJustificationPrefix() {
+    const shortName = getShortRequesterName(state.user?.full_name || "");
+    return `(${shortName}) `;
+  }
+
+  function getComposedJustification(bodyRaw) {
+    const prefix = getJustificationPrefix();
+    const tag = prefix.trim().toLowerCase();
+    const body = sanitizeText(bodyRaw, D365_JUST_MAX);
+    if (!body) return "";
+    if (body.toLowerCase().startsWith(tag)) return body.slice(0, D365_JUST_MAX);
+    return sanitizeText(`${prefix}${body}`, D365_JUST_MAX);
+  }
+
   function updateCharCount() {
-    const val = $("req-justification").value || "";
-    $("just-count").textContent = `${val.length} / 1000`;
+    const prefix = getJustificationPrefix();
+    const maxBody = Math.max(50, D365_JUST_MAX - prefix.length);
+    const ta = $("req-justification");
+    if (ta) {
+      ta.maxLength = maxBody;
+      if (ta.value.length > maxBody) ta.value = ta.value.slice(0, maxBody);
+    }
+    const raw = (ta?.value || "").trim();
+    const composedLen = raw ? getComposedJustification(raw).length : prefix.length;
+    const prefixEl = $("req-just-prefix");
+    if (prefixEl) prefixEl.textContent = prefix.trim();
+    const bodyEl = $("req-just-preview-body");
+    if (bodyEl) bodyEl.textContent = raw ? (raw.length > 70 ? `${raw.slice(0, 70)}…` : raw) : "(tu motivo)";
+    const countEl = $("just-count");
+    if (countEl) countEl.textContent = `${composedLen} / ${D365_JUST_MAX}`;
+    const previewEl = $("req-just-preview");
+    if (previewEl) previewEl.classList.toggle("is-limit", composedLen >= D365_JUST_MAX);
+  }
+
+  const BRIDGE_ADMIN_EMAIL = "dvicencio@ucol.mx";
+
+  function canSeeBridgeStatus() {
+    return Boolean(
+      state.user &&
+      state.user.role === "admin" &&
+      String(state.user.email || "").toLowerCase() === BRIDGE_ADMIN_EMAIL
+    );
   }
 
   function getBridgeState() {
@@ -450,8 +491,17 @@
   }
 
   function renderBridgePill() {
+    const show = canSeeBridgeStatus();
+    if (!show) {
+      document.querySelectorAll(".bridge-pill").forEach((pill) => {
+        pill.hidden = true;
+        pill.title = "";
+      });
+      return;
+    }
     const s = getBridgeState();
     document.querySelectorAll(".bridge-pill").forEach((pill) => {
+      pill.hidden = false;
       pill.classList.remove("is-online", "is-offline", "is-demo");
       pill.classList.add(s.cls);
       const txt = pill.querySelector(".bridge-status-text");
@@ -892,7 +942,8 @@
     const concept = sanitizeText($("req-title").value, D365_REQ_NAME_MAX);
     const title = getComposedRequisitionName(concept);
     const reqDate = $("req-date").value;
-    const justification = sanitizeText($("req-justification").value, 1000);
+    const justificationRaw = sanitizeText($("req-justification").value, D365_JUST_MAX);
+    const justification = getComposedJustification(justificationRaw);
 
     const fail = (message, focus, section) => ({ ok: false, message, focus, section });
 
@@ -902,7 +953,7 @@
     if (!state.selectedPriority || !state.priorities.some((p) => p.code === state.selectedPriority)) {
       return fail("Selecciona una prioridad o justificación.", null, "sec-header");
     }
-    if (justification.length < 5) return fail("Explica brevemente para qué se necesita (mínimo 5 caracteres).", "req-justification", "sec-header");
+    if (justificationRaw.length < 5) return fail("Explica brevemente para qué se necesita (mínimo 5 caracteres).", "req-justification", "sec-header");
     if (state.cart.length === 0) return fail("Agrega al menos un artículo o servicio antes de enviar.", "item-search-input", "sec-items");
 
     const lines = state.cart.map(normalizeCartLine);
@@ -1079,7 +1130,8 @@
   }
 
   async function refreshBridgeHealth() {
-    if (state.isDemo || !state.supabase) {
+    if (state.isDemo || !state.supabase || !canSeeBridgeStatus()) {
+      state.bridgeHealth = null;
       renderBridgePill();
       return;
     }
@@ -1297,6 +1349,7 @@
     state.requestsLoadedAt = null;
     state.cart = [];
     state.bridgeHealth = null;
+    renderBridgePill();
     closeModal();
     closeMobileSidebar();
     clearNode($("history-tbody"));
@@ -1506,7 +1559,10 @@
       });
     });
     document.querySelectorAll("[data-go]").forEach((btn) => {
-      btn.addEventListener("click", () => switchView(btn.dataset.go));
+      btn.addEventListener("click", () => {
+        switchView(btn.dataset.go);
+        closeMobileSidebar();
+      });
     });
 
     $("btn-sidebar-toggle").addEventListener("click", () => {

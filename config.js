@@ -29,6 +29,14 @@ window.CITROJUGO_SC_CONFIG = Object.freeze({
   BRIDGE_ONLINE_MAX_MINUTES: 12,
   DRAFT_STORAGE_KEY: "citrojugo_sc_draft_v1",
 
+  // Almacenes / plantas destino autorizados (solo etiquetas amigables en frontend;
+  // el mapeo a sitio/almacén AX real vive en Supabase sc_warehouses).
+  WAREHOUSES: [
+    { code: "planta_a_tecoman", label: "CJ Planta A Tecomán", is_default: true },
+    { code: "apatzingan", label: "CJ Apatzingán", is_default: false },
+    { code: "detecsa_tecoman", label: "DETECSA Tecomán", is_default: false }
+  ],
+
   // Prioridades y justificaciones válidas en CTJ (respaldo si aún no se carga Supabase)
   PRIORITIES: [
     {

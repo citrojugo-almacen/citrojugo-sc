@@ -727,7 +727,7 @@
     if (filtered.length === 0) {
       tbody.appendChild(el("tr", { className: "is-empty" }, [
         el("td", {
-          colspan: "8",
+          colspan: "7",
           className: "table-empty-cell",
           textContent: state.requests.length === 0
             ? "Aún no tienes solicitudes. Crea la primera desde «Nueva solicitud»."
@@ -764,13 +764,12 @@
             type: "button",
             className: "btn-remove",
             textContent: "Cancelar",
-            "aria-label": `Cancelar ${formatFolio(r.local_folio)}`,
+            "aria-label": `Cancelar ${r.ax_req_number ? `SC ${r.ax_req_number}` : r.title}`,
             onClick: () => cancelRequest(r)
           })
         : null;
 
       tbody.appendChild(el("tr", {}, [
-        el("td", { className: "tabular text-strong", "data-label": "Folio web", textContent: formatFolio(r.local_folio) }),
         el("td", { "data-label": "Folio SC" }, axCell),
         el("td", { className: "cell-title", "data-label": "Nombre" }, el("div", {}, [
           el("div", { className: "text-strong", textContent: r.title }),
@@ -812,7 +811,7 @@
           className: "recent-item",
           onClick: () => switchView("history")
         }, [
-          el("span", { className: "recent-folio tabular", textContent: r.ax_req_number ? `SC ${r.ax_req_number}` : formatFolio(r.local_folio) }),
+          el("span", { className: "recent-folio tabular", textContent: r.ax_req_number ? `SC ${r.ax_req_number}` : "Pendiente" }),
           el("span", { className: "recent-title", textContent: r.title }),
           el("span", { className: `status-badge status-${r.status}`, textContent: STATUS_LABELS[r.status] || r.status })
         ])
@@ -1090,9 +1089,9 @@
 
       $("modal-title").textContent = state.isDemo ? "Solicitud de ejemplo registrada" : "Solicitud enviada";
       $("modal-text").textContent = state.isDemo
-        ? "Vista previa: este folio es solo de ejemplo."
-        : "Tu solicitud quedó registrada. El puente la creará como borrador en D365 y aquí verás el folio oficial.";
-      $("modal-folio-value").textContent = formatFolio(folio);
+        ? "Vista previa: cuando el puente cree esta solicitud en D365, aquí aparecerá el folio oficial de AX."
+        : "Tu solicitud quedó registrada en cola. Cuando el puente la cree en D365, aquí verás su folio oficial de SC.";
+      $("modal-folio-value").textContent = "En cola · Folio SC pendiente";
       openModal();
     } catch (err) {
       // El id de envío se conserva: reintentar es seguro y no duplica.
@@ -1107,7 +1106,7 @@
   }
 
   async function cancelRequest(r) {
-    if (!window.confirm(`¿Cancelar la solicitud ${formatFolio(r.local_folio)}?\n\n«${r.title}»`)) return;
+    if (!window.confirm(`¿Cancelar esta solicitud?\n\n«${r.title}»`)) return;
     try {
       if (state.isDemo) {
         r.status = "cancelada";
